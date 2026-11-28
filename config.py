@@ -52,6 +52,7 @@ RERANK_TOP_K= get_int("RERANK_TOP_K",3)  #After retrieving up to 10 documents, t
 MIN_RERANK_SCORE= float(os.getenv("MIN_RERANK_SCORE", "-4"))  #Defines a minimum relevance score threshold.
 MAX_CONTEXT_CHARS= get_int("MAX_CONTEXT_CHARS",8000)   #Limits the total context supplied to the LLM
 MEMORY_WINDOW = get_int("MEMORY_WINDOW",4)  #Controls how many previous conversation interactions are retained in conversational memory,
+RERANKER_TYPE = os.getenv("RERANKER_TYPE", "simple")
 
 def check_openai_apikey() -> None:
     if not OPENAI_API_KEY:

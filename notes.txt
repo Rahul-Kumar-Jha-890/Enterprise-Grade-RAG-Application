@@ -36,3 +36,15 @@ Purpose: Adds the project's root directory to Python's module search path.
 - .parent → Its immediate parent directory.
 - .parent.parent → Goes two levels up.
 - sys.path.insert(0, ...) → Adds that location at the beginning of Python's search path.
+
+Working of retrieval.py :-
+fuse_results()	Combines multiple ranked search lists using RRF.
+scores	Stores combined scores of chunks.
+documents	Maps chunk IDs to actual documents.
+enumerate()	Gives position and document together.
+scores.get()	Gets existing score or returns 0.0.
+record_parents()	Retrieves original parent documents using child metadata.
+seen_parent_ids	Prevents duplicate parent documents.
+parent_lookup	Maps parent IDs to original documents.
+
+The key takeaway: fuse_results() improves retrieval ranking, whereas record_parents() improves the context supplied to the LLM.

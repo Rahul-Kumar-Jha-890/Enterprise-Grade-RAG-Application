@@ -59,10 +59,10 @@ def build_keyword_retriever(children : List[Document]) -> BM25Retriever:
     retriever.k = config.BM25_TOP_K
     return retriever
    
-#Run one semantic(vector) saerch across the vector DB.
+#Run one semantic(vector) search across the vector DB.
 def search_vector_store(store: VectorStore, query:str, k:int) -> List[Document]:
     try:
-        store.similarity_search(query,k=k)
+        return store.similarity_search(query,k=k)
     except Exception as err:
         logger.warning("Vector searched failed for '%s' '%s': ", query , err)
         return []
@@ -77,38 +77,38 @@ def search_keywords(retriever: BM25Retriever, query : str)-> List[Document]:
 def fuse_results(ranked_lists: List[List[Document]], top_k:int) -> List[Document]:
     rrf_constant = 60
 
-    scores : Dict[str,float] = {}
-    documents : Dict[str, Document] = {}
+    scores : Dict[str,float] = {}   #Stores the combined RRF score of each chunk.
+    documents : Dict[str, Document] = {}  #Stores the actual document associated with each chunk ID.
 
-    for ranked_list in ranked_lists:
-        for position,document in enumerate (ranked_list):
-            chunk_id = document.metadata.get("chunk_id", document.page_content[:80])
+    for ranked_list in ranked_lists: 
+        for position,document in enumerate (ranked_list):      #position = 0 , document = chunk_A
+            chunk_id = document.metadata.get("chunk_id", document.page_content[:80])    #Get either the chunk_id or first 80 characters in the document.
             scores[chunk_id] = scores.get(chunk_id, 0.0) + 1.0 / (rrf_constant + position)
-            documents[chunk_id] = document
+            documents[chunk_id] = document   #Stores the actual document against its chunk ID.
 
-    best_id = sorted(scores,key = lambda key : scores[key], reverse=True)[:top_k]
+    best_id = sorted(scores,key = lambda key : scores[key], reverse=True)[:top_k]  #Sorts using their RRF scores.
     return [documents[chunk_id] for chunk_id in best_id]
 
-
+#This function coordinates both search methods.
 def hybrid_search(queries: List[str], store : VectorStore, keyword_retriever : BM25Retriever) ->List[Document]:
     ranked_lists : List[List[Document]] = []
 
     for query in queries:
-        ranked_lists.append(search_vector_store(store, config.VECTOR_TOP_K))
-        ranked_lists.append(search_keywords, query)
+        ranked_lists.append(search_vector_store(store,query,  config.VECTOR_TOP_K))
+        ranked_lists.append(keyword_retriever   , query)
 
-    return fuse_results[ranked_lists, config.HYBRID_TOP_K]
+    return fuse_results(ranked_lists, config.HYBRID_TOP_K)
 
 
 def record_parents(parent_lookup : Dict[str, Document], children : List[Document])-> List[Document]:
-    parents : List[Document] = []
-    seen_parent_ids = set()
+    parents : List[Document] = []   #Stores the parent documents we retrieve.
+    seen_parent_ids = set()  #Set is used to avoid duplication
 
     for child in children:
-        parent_id = child.metadata.get("parent_id")
-        parent = parent_lookup.get(parent_id)
+        parent_id = child.metadata.get("parent_id")   
+        parent = parent_lookup.get(parent_id)   #parent_lookup is a dictionary mapping parent IDs to their original documents.
 
-        if parent is None:
+        if parent is None:   #If the parent document isn't found, skip this child and move to the next one.
             parent.append(child)
             continue
         if parent_id not in seen_parent_ids:
