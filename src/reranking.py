@@ -17,7 +17,7 @@ STOP_WORDS = {
 }
 
 def rerank_documents(query:str, documents : List[Document], top_k : int|None=None) -> List[Document]:
-    global cross_encoder_works, fallback_reason
+    
 
     if not documents:
         return []
