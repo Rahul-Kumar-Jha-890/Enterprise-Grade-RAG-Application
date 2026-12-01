@@ -90,7 +90,7 @@ def fuse_results(ranked_lists: List[List[Document]], top_k:int) -> List[Document
     return [documents[chunk_id] for chunk_id in best_id]
 
 #This function coordinates both search methods.
-def hybrid_search(queries: List[str], store : VectorStore, keyword_retriever : BM25Retriever) ->List[Document]:
+def hybrid_retrieve(queries: List[str], store : VectorStore, keyword_retriever : BM25Retriever) ->List[Document]:
     ranked_lists : List[List[Document]] = []
 
     for query in queries:
@@ -100,7 +100,7 @@ def hybrid_search(queries: List[str], store : VectorStore, keyword_retriever : B
     return fuse_results(ranked_lists, config.HYBRID_TOP_K)
 
 
-def record_parents(parent_lookup : Dict[str, Document], children : List[Document])-> List[Document]:
+def recover_parents(parent_lookup : Dict[str, Document], children : List[Document])-> List[Document]:
     parents : List[Document] = []   #Stores the parent documents we retrieve.
     seen_parent_ids = set()  #Set is used to avoid duplication
 

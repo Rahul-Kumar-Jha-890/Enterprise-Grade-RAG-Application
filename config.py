@@ -8,7 +8,7 @@ load_dotenv()   #Loads environment variables
 
 def get_int(name:str, default : int):
     raw_value = os.getenv(name)   #Reads the value associated with name.
-    if raw_value is None or raw_value.strip() == "":  #if .env variable contains on;y whitespaces.
+    if raw_value is None or raw_value.strip() == "":  #if .env variable contains any whitespaces.
         return default
     try:
         return int(raw_value)   #converts str value from .env file to int
@@ -20,13 +20,16 @@ PROJECT_ROOT = Path(__file__).parent
 DOCUMENTS_DIR = PROJECT_ROOT/ "data" / "documents"
 EMBEDDING_DIR = PROJECT_ROOT / "data" / "embedding"
 VECTORSTORE_DIR = PROJECT_ROOT / "data" / "vectorstore"
-FIASS_DIR = VECTORSTORE_DIR / "fiass"
+FAISS_DIR = VECTORSTORE_DIR / "faiss"
 DOC_STORE_PATH = VECTORSTORE_DIR/"doc_store.json"
 
-#OPEN_AI MODELS
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "") 
-OPENAI_EMBEDDING_MODEL= os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
-OPENAI_CHAT_MODEL = os.getenv("OPENAI_EMBEDDING_MODEL", "gpt-4o-mini")
+# LOCAL OLLAMA MODELS
+
+OLLAMA_BASE_URL = os.getenv(  "OLLAMA_BASE_URL", "http://localhost:11434")
+
+OLLAMA_CHAT_MODEL = os.getenv( "OLLAMA_CHAT_MODEL", "qwen2.5:1.5b")
+
+OLLAMA_EMBEDDING_MODEL = os.getenv("OLLAMA_EMBEDDING_MODEL", "nomic-embed-text")
 LLM_TEMP = 0.0   #Randomness in LLM 0
 
 #faiss  # fast similarity search and clustering of dense vectors
@@ -54,9 +57,12 @@ MAX_CONTEXT_CHARS= get_int("MAX_CONTEXT_CHARS",8000)   #Limits the total context
 MEMORY_WINDOW = get_int("MEMORY_WINDOW",4)  #Controls how many previous conversation interactions are retained in conversational memory,
 RERANKER_TYPE = os.getenv("RERANKER_TYPE", "simple")
 
-def check_openai_apikey() -> None:
-    if not OPENAI_API_KEY:
-        raise ValueError("API KEY not set")
+def check_ollama_config() -> None:
+    if not OLLAMA_CHAT_MODEL:
+        raise ValueError("OLLAMA_CHAT_MODEL is empty.")
+
+    if not OLLAMA_EMBEDDING_MODEL:
+        raise ValueError("OLLAMA_EMBEDDING_MODEL is empty.")
 
 def check_pinecone_config() ->None:
     if not PINECONE_API_KEY:
@@ -66,8 +72,8 @@ def check_pinecone_config() ->None:
     
 def describe_settings():
     return{
-        "Chat Model" : OPENAI_CHAT_MODEL,
-        "Embedding Model" : OPENAI_EMBEDDING_MODEL,
+        "Chat Model" : OLLAMA_CHAT_MODEL,
+        "Embedding Model" : OLLAMA_EMBEDDING_MODEL,
         "Vector DB" : VECTOR_DB,
         "Parent Chunk Size" : PARENT_CHUNK_SIZE,
         " Child Chunk Size" :  CHILD_CHUNK_SIZE

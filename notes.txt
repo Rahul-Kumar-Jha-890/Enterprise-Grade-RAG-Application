@@ -48,3 +48,20 @@ seen_parent_ids	Prevents duplicate parent documents.
 parent_lookup	Maps parent IDs to original documents.
 
 The key takeaway: fuse_results() improves retrieval ranking, whereas record_parents() improves the context supplied to the LLM.
+
+Complete RAG answer flow
+1. User asks a question
+2. Load conversation history
+3. Generate query variations
+4. Hybrid retrieval
+   
+   Vector search + BM25 + RRF
+5. Recover parent chunks
+6. Rerank documents
+7. Refine context
+   
+   Filter, select and combine relevant text
+8. Generate answer
+   
+   Prompt + LLM + Output parser
+9. Return answer, sources and debug information

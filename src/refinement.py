@@ -62,7 +62,7 @@ def format_context(documents: List[Document]) -> str:
         )
     return  "\n\n".join(blocks)  #Combines all formatted chunks into one string, separated by two newline characters.
 
-def refine_context(documents : List[Document]) -> Tuple[List[Document],str] :
+def refine_content(documents : List[Document]) -> Tuple[List[Document],str] :
     relevant = drop_irrelevant(documents)
     selected = apply_context_budget(relevant)
     return selected, format_context(selected)

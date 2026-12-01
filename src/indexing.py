@@ -21,7 +21,7 @@ def documents_to_dicts(documents: List[Document]) -> List[dict]:
 #converts dictionaries loaded from json back into langchain docs because your RAG pipeline works with LangChain Documents.
 def dicts_to_documents(items:List[dict]) -> List[Document]:
     return [
-        Document(page_content=items["page_content"], metadata= item["metadata"])
+        Document(page_content=item["page_content"], metadata= item["metadata"])
         for item in items
     ]
 
@@ -67,7 +67,7 @@ def create_vector_store(children: List[Document]) -> VectorStore:   #The vector 
     if config.VECTOR_DB == "faiss":
         store = faiss_class().from_documents(children,embedding)  #from_documents(): Generates embeddings and creates the vector store.
         config.FAISS_DIR.mkdir(parents=True, exist_ok=True)  #creates the directory where fiass will be stored
-        store.save_local(str(config.FIASS_DIR))  #Saves the FAISS index locally on your computer.
+        store.save_local(str(config.FAISS_DIR))  #Saves the FAISS index locally on your computer.
         return store
     
     if config.VECTOR_DB == "pinecone":
@@ -87,11 +87,11 @@ def load_vector_store() -> VectorStore:
     embeddings = get_embedding_model()
 
     if config.VECTOR_DB=="faiss":
-        if not (config.FIASS_DIR/"index.faiss").exists():
+        if not (config.FAISS_DIR/"index.faiss").exists():
             raise FileNotFoundError("No file index found. Click 'Vector DB' in sidebar or run python scripts/build_index.py")
 
         return faiss_class().load_local(
-            str(config.FIASS_DIR),
+            str(config.FAISS_DIR),
             embeddings,
             allow_dangerous_deserialization = True,
         )
@@ -114,9 +114,13 @@ def faiss_class():
 def pinecone_class():
     try:
         from langchain_pinecone import PineconeVectorStore
+        return PineconeVectorStore
     except ImportError as err:
-        ("VECTOR DB==pinecone needs the pinecone package. pip install it")
-
+        raise ImportError(
+            "Pinecone requires langchain-pinecone. "
+            "Install it using pip install langchain-pinecone"
+        ) from err
+    
 #build_index() coordinates the entire indexing process, from document splitting to vector database creation and document storage.
 def build_index(documents: List[Document]) -> Dict[str,int]:
     if not documents:
@@ -135,7 +139,7 @@ def build_index(documents: List[Document]) -> Dict[str,int]:
 
 #implements incremental indexing i
 def update_index(documents : List[Document]) -> Dict[str,int]:
-    existing_children, existing_parents = load_doc_store()
+    existing_parents, existing_children = load_doc_store()
 
     if not existing_children:
         return build_index(documents)
@@ -161,7 +165,7 @@ def update_index(documents : List[Document]) -> Dict[str,int]:
         store.add_documents(children_to_add, namespace = config.PINECONE_NAMESPACE)
     else:
         store.add_documents(children_to_add)     #adds new documents and their embeddings.
-        store.save_local(config.FIASS_DIR)
+        store.save_local(config.FAISS_DIR)
 
     save_doc_store(   #Combines old and new documents.
         existing_parents + parent_to_add,
@@ -175,8 +179,8 @@ def update_index(documents : List[Document]) -> Dict[str,int]:
 
 #Removes the old index so a fresh one can be created.
 def clear_index() ->None:
-    if config.FIASS_DIR.exists():
-        shutil.rmtree(config.FIASS_DIR)   #deletes the entire directory and everything inside it.
+    if config.FAISS_DIR.exists():
+        shutil.rmtree(config.FAISS_DIR)   #deletes the entire directory and everything inside it.
 
     if config.DOC_STORE_PATH.exists():  #Checks and deletes the JSON document store exists.
         config.DOC_STORE_PATH.unlink()
@@ -203,7 +207,7 @@ def index_exists() ->bool:
         return False
 
     if config.VECTOR_DB=="faiss":
-        return(config.FIASS_DIR/"index.faiss").exists()
+        return(config.FAISS_DIR/"index.faiss").exists()
 
     return True
 
