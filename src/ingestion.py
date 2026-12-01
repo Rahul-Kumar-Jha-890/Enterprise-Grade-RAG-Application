@@ -56,7 +56,7 @@ def load_documents_from_folder(folder_path : str |Path) -> List[Document]:
 #sorted() processes them in alphabetical order.
 
     for file_path in sorted(folder.iterdir()):  #returns path of files to file_path variable. One file/iteration
-        if file_path.is_file() and file_path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+        if file_path.is_file() and file_path.suffix.lower()  in SUPPORTED_EXTENSIONS:
             try:   #If one file fails to load, the application logs the error and continues processing the remaining files.
                 all_documents.extend(load_document(file_path)) 
             except Exception as err:

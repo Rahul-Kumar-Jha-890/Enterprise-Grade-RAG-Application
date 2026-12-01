@@ -19,15 +19,19 @@ def describe_source(document: Document) ->str:   #document : a chunk with metada
 
 
 def drop_irrelevant(documents: List[Document]) -> List[Document]:
+
     relevant = [
         document
         for document in documents
-        if document.metadata.get("rerank_score",0.0) >= config.MIN_RERANK_SCORE
+        if document.metadata.get("rerank_score", 0.0)
+        >= config.MIN_RERANK_SCORE
     ]
 
-    if not relevant and documents:   #This prevents the RAG pipeline from having no context at all.
-        logger.info("All chunks scored below the threshold. Retrieveing best one.")
-        return documents[:1]
+    if not relevant:
+        logger.info(
+            "All retrieved chunks scored below the relevance threshold."
+        )
+        return []
 
     return relevant
 

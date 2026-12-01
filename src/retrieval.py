@@ -95,7 +95,7 @@ def hybrid_retrieve(queries: List[str], store : VectorStore, keyword_retriever :
 
     for query in queries:
         ranked_lists.append(search_vector_store(store,query,  config.VECTOR_TOP_K))
-        ranked_lists.append(keyword_retriever   , query)
+        ranked_lists.append(keyword_retriever.invoke(query))
 
     return fuse_results(ranked_lists, config.HYBRID_TOP_K)
 
@@ -109,7 +109,7 @@ def recover_parents(parent_lookup : Dict[str, Document], children : List[Documen
         parent = parent_lookup.get(parent_id)   #parent_lookup is a dictionary mapping parent IDs to their original documents.
 
         if parent is None:   #If the parent document isn't found, skip this child and move to the next one.
-            parent.append(child)
+           
             continue
         if parent_id not in seen_parent_ids:
             seen_parent_ids.add(parent_id)

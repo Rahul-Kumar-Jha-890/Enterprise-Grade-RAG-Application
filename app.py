@@ -15,7 +15,7 @@ in `st.session_state`.
 """
 
 import logging
-
+import traceback
 import streamlit as st
 
 import config
@@ -204,14 +204,29 @@ def run_build() -> None:
     """
     try:
         with st.spinner("Loading documents, chunking and embedding..."):
+
+            st.write("Documents folder:", config.DOCUMENTS_DIR)
+            st.write("Folder exists:", config.DOCUMENTS_DIR.exists())
+
+            if config.DOCUMENTS_DIR.exists():
+                st.write("Files:", [
+                    p.name for p in config.DOCUMENTS_DIR.iterdir()
+            ])
+
             documents = load_documents_from_folder(config.DOCUMENTS_DIR)
+
+            st.write("Loaded documents:", len(documents))
+
             stats = build_index(documents)
 
         st.session_state.pipeline = None
+
         st.success(
-            f"Indexed {stats['documents']} pages -> {stats['parents']} parent chunks "
-            f"-> {stats['children']} child chunks."
-        )
+        f"Indexed {stats['documents']} pages -> "
+        f"{stats['parents']} parent chunks -> "
+        f"{stats['children']} child chunks."
+    )
+
     except Exception as error:
         st.error(f"Build failed: {error}")
 
@@ -329,9 +344,9 @@ def main() -> None:
 
     show_debug = render_sidebar()
 
-    if not config.OPENAI_API_KEY:
+    if not config.OLLAMA_CHAT_MODEL:
         st.warning(
-            "No OpenAI API key found. Copy `.env.example` to `.env`, add your "
+            "No OLlama chat model found. Copy `.env.example` to `.env`, add your "
             "key, then restart the app."
         )
         return
@@ -371,6 +386,7 @@ def main() -> None:
                 result = answer_question(question, pipeline, st.session_state.memory)
             except Exception as error:
                 st.error(f"Something went wrong: {error}")
+                st.code(traceback.format_exc())
                 return
 
         st.markdown(result["answer"])
