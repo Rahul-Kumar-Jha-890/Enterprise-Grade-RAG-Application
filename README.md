@@ -134,7 +134,18 @@ RAG/
     └── doc_store.json
 ```
 
-*Adjust the structure above to match the actual files in your repository.*
+## Application Screenshots
+
+### Main Interface
+![Main Interface](screenshots/app-interface.png)
+
+### Document Upload
+![RAG_Pipeline](screenshots/RAG_PIPELINE.png)
+
+### Question Answering with Sources
+![Answer with Sources](screenshots/answer_with_source.png)
+
+
 
 ## Installation and Setup
 
